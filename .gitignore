@@ -25,3 +25,8 @@ yarn-error.log*
 .DS_Store
 *.pem
 .turbo
+
+# Database dumps / backups (may contain sensitive data)
+*.backup
+*.sql.dump
+db_cluster-*
