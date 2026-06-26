@@ -50,6 +50,35 @@ export const register = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "User registration failed, no user data returned." });
   }
 
+  // Assign the new user a default role so they appear in user_roles and can
+  // send messages. Pick the lowest-privilege role (smallest power_level) to
+  // avoid granting elevated permissions on signup.
+  //
+  // Use a fresh service-role client: the `supabase` instance above has just
+  // performed signUp, which sets its auth session to the new (authenticated)
+  // user, so further writes would run as that user and hit RLS on user_roles.
+  const adminSupabase = createSupabaseClient();
+
+  const { data: roles } = await adminSupabase
+    .from("roles")
+    .select("id, permissions");
+
+  if (roles && roles.length > 0) {
+    const defaultRole = roles.reduce((lowest, role) => {
+      const power = (role.permissions as { power_level?: number })?.power_level ?? Infinity;
+      const lowestPower =
+        (lowest.permissions as { power_level?: number })?.power_level ?? Infinity;
+      return power < lowestPower ? role : lowest;
+    });
+
+    await adminSupabase.from("user_roles").insert([
+      {
+        user_id: userData.user.id,
+        role_id: defaultRole.id,
+      },
+    ]);
+  }
+
   const formattedUser = {
     sub: userData.user.user_metadata.sub,
     email: userData.user.user_metadata.email,
