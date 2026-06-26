@@ -1,3 +1,3 @@
 export const baseUrls = {
-  API: "http://localhost:3001",
+  API: "http://localhost:8001",
 };

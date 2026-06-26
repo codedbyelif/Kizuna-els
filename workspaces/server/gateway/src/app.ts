@@ -10,7 +10,7 @@ import { verifyToken, dontVerifyToken } from "./lib/verifyToken";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.GATEWAY_PORT || 3001;
+const PORT = process.env.GATEWAY_PORT || 8001;
 
 // Middleware
 app.use(cors());
