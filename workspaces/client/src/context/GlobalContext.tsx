@@ -141,55 +141,62 @@ export const GlobalContextProvider = ({
     setMessages(data || []);
   };
 
-  supabase
-    .channel("roles")
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "roles" },
-      (payload: any) => {
-        if (!currentServer) return;
+  useEffect(() => {
+    if (!currentServer) return;
 
-        const updatedRoles = currentServer.roles.map((role) => {
-          if (role.id === payload.new.id) {
-            return {
-              ...role,
-              index: payload.new.index,
-              role_name: payload.new.role_name,
-              role_color: payload.new.role_color,
-              permissions: payload.new.permissions,
-            };
-          }
-          return role;
-        });
-        setCurrentServer({ ...currentServer, roles: updatedRoles });
-        fetchMessages();
-      },
-    )
-    .subscribe();
+    const rolesSubscription = supabase
+      .channel("roles")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "roles" },
+        (payload: any) => {
+          const updatedRoles = currentServer.roles.map((role) => {
+            if (role.id === payload.new.id) {
+              return {
+                ...role,
+                index: payload.new.index,
+                role_name: payload.new.role_name,
+                role_color: payload.new.role_color,
+                permissions: payload.new.permissions,
+              };
+            }
+            return role;
+          });
+          setCurrentServer({ ...currentServer, roles: updatedRoles });
+          fetchMessages();
+        },
+      )
+      .subscribe();
 
-  supabase
-    .channel("channels")
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "channels" },
-      (payload: any) => {
-        if (!currentServer) return;
-        const updatedChannels = currentServer.channels.map((channel) => {
-          if (channel.id === payload.new.id) {
-            return {
-              ...channel,
-              index: payload.new.index,
-              channel_name: payload.new.channel_name,
-              channel_description: payload.new.channel_description,
-              channel_permissions: payload.new.channel_permissions,
-            };
-          }
-          return channel;
-        });
-        setCurrentServer({ ...currentServer, channels: updatedChannels });
-      },
-    )
-    .subscribe();
+    const channelsSubscription = supabase
+      .channel("channels")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "channels" },
+        (payload: any) => {
+          const updatedChannels = currentServer.channels.map((channel) => {
+            if (channel.id === payload.new.id) {
+              return {
+                ...channel,
+                index: payload.new.index,
+                channel_name: payload.new.channel_name,
+                channel_description: payload.new.channel_description,
+                channel_permissions: payload.new.channel_permissions,
+              };
+            }
+            return channel;
+          });
+          setCurrentServer({ ...currentServer, channels: updatedChannels });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(rolesSubscription);
+      supabase.removeChannel(channelsSubscription);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentServer]);
 
   // Add function to change the currentChannel
   async function handleChangeChannel(
