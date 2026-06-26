@@ -7,25 +7,31 @@ export const services = [
   {
     domain: "localhost",
     name: "user-management",
-    port: 3002,
+    port: 8002,
     isTokenRequired: false,
   },
   {
     domain: "localhost",
     name: "server-management",
-    port: 3003,
+    port: 8003,
     isTokenRequired: false,
   },
   {
     domain: "localhost",
     name: "channel-management",
-    port: 3004,
+    port: 8004,
     isTokenRequired: false,
   },
   {
     domain: "localhost",
     name: "role-management",
-    port: 3005,
+    port: 8005,
+    isTokenRequired: false,
+  },
+  {
+    domain: "localhost",
+    name: "log-management",
+    port: 8006,
     isTokenRequired: false,
   },
 ];

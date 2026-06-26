@@ -8,7 +8,9 @@ export const createLogEntry = async (req: Request, res: Response) => {
     const log = await createLog(logData);
     res.status(201).json(log);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 };
 
@@ -20,6 +22,8 @@ export const fetchLogs = async (req: Request, res: Response) => {
     const logs = await getLogs(page, limit);
     res.json(logs);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 };
