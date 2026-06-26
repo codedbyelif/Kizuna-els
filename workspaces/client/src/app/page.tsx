@@ -2,6 +2,7 @@
 
 import About from "@/components/(routes)/marketing/(sections)/About";
 import Contributor from "@/components/(routes)/marketing/(sections)/Contributer";
+import DashboardShowcase from "@/components/(routes)/marketing/(sections)/DashboardShowcase";
 import Footer from "@/components/(routes)/marketing/(sections)/Footer";
 import Hero from "@/components/(routes)/marketing/(sections)/Hero";
 import Features from "@/components/(routes)/marketing/(sections)/Product";
@@ -14,6 +15,7 @@ export default function Home(): JSX.Element {
       <Hero />
       <About />
       <Features />
+      <DashboardShowcase />
       <Contributor />
       <Footer />
     </main>
