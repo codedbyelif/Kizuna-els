@@ -18,10 +18,14 @@ import {
 
 import { apiHandler } from "@/lib/handlers/api";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { createSupabaseClient } from "@shared/supabase/createClient";
+
+type OAuthProvider = "google" | "github" | "apple";
 
 interface LoginFormProps extends React.ComponentPropsWithoutRef<"form"> {
   authConfig: AuthSettings;
   onClose: () => void;
+  onSwitchToSignup?: () => void;
 }
 
 const loginSchema = z.object({
@@ -34,6 +38,7 @@ const loginSchema = z.object({
 export function LoginForm({
   authConfig,
   onClose,
+  onSwitchToSignup,
   className,
   ...props
 }: LoginFormProps) {
@@ -60,6 +65,36 @@ export function LoginForm({
       console.error("Error:", error);
     }
   });
+
+  const handleOAuthLogin = async (provider: OAuthProvider) => {
+    try {
+      const supabase = createSupabaseClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin + "/channels" },
+      });
+      if (error) console.error("OAuth login error:", error.message);
+    } catch (error) {
+      console.error("OAuth login error:", error);
+    }
+  };
+
+  const handleAnonymousLogin = async () => {
+    try {
+      const supabase = createSupabaseClient();
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (error) {
+        console.error("Anonymous login error:", error.message);
+        return;
+      }
+      if (data.session?.access_token) {
+        onClose();
+        changeUser(data.session.access_token);
+      }
+    } catch (error) {
+      console.error("Anonymous login error:", error);
+    }
+  };
 
   return (
     <Form {...form}>
@@ -138,38 +173,58 @@ export function LoginForm({
           {authConfig.oAuthSupport && (
             <>
               {authConfig.oAuthProviders.google && (
-                <Button variant="outline" type="button" className="w-full">
+                <Button
+                  variant="outline"
+                  type="button"
+                  className="w-full"
+                  onClick={() => handleOAuthLogin("google")}
+                >
                   {translation("Login with Google")}
                 </Button>
               )}
               {authConfig.oAuthProviders.github && (
-                <Button variant="outline" type="button" className="w-full">
+                <Button
+                  variant="outline"
+                  type="button"
+                  className="w-full"
+                  onClick={() => handleOAuthLogin("github")}
+                >
                   {translation("Login with GitHub")}
                 </Button>
               )}
               {authConfig.oAuthProviders.apple && (
-                <Button variant="outline" type="button" className="w-full">
+                <Button
+                  variant="outline"
+                  type="button"
+                  className="w-full"
+                  onClick={() => handleOAuthLogin("apple")}
+                >
                   {translation("Login with Apple")}
                 </Button>
               )}
             </>
           )}
           {authConfig.anonymousLogin && (
-            <Button variant="outline" type="button" className="w-full">
+            <Button
+              variant="outline"
+              type="button"
+              className="w-full"
+              onClick={handleAnonymousLogin}
+            >
               {translation("Login Anonymously")}
             </Button>
           )}
         </div>
         {authConfig.allowRegister && (
           <div className="text-center text-sm">
-            {translation("You can register on this server!")}
-            <a
-              href="#"
+            {translation("You can register on this server!")}{" "}
+            <button
+              type="button"
               className="underline underline-offset-4"
-              onClick={() => console.log("Signup Page/Dialog")}
+              onClick={onSwitchToSignup}
             >
               {translation("Sign up")}
-            </a>
+            </button>
           </div>
         )}
       </form>
