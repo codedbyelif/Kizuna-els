@@ -37,8 +37,19 @@ export default function Navbar(): JSX.Element {
 
   return (
     <header
-      className={`flex justify-between items-center sticky top-6 p-3 px-4 m-3 transition-all z-50 ${scrollY > 100 ? "w-3/6 sm:min-w-[600px] min-w-[330px] shadow-xl rounded-full border bg-background" : "w-full"}`}
+      className={`sticky transition-all duration-300 z-50 ${
+        scrollY > 100
+          ? "top-6 mx-auto my-3 w-3/6 sm:min-w-[600px] min-w-[330px] shadow-xl rounded-full border bg-background/80 backdrop-blur-md"
+          : "top-0 w-full border-b border-border/60 bg-background/70 backdrop-blur-md"
+      }`}
     >
+      <div
+        className={`flex justify-between items-center ${
+          scrollY > 100
+            ? "p-3 px-4"
+            : "mx-auto w-full max-w-screen-2xl px-6 sm:px-10 lg:px-14 py-4"
+        }`}
+      >
       <div className="flex items-center justify-center">
         <h1
           className="font-semibold text-xl mr-5 cursor-pointer bg-clip-text text-primary"
@@ -52,6 +63,9 @@ export default function Navbar(): JSX.Element {
           </Button>
           <Button variant={"ghost"} onClick={() => scrollToSection("features")}>
             {translation("Features")}
+          </Button>
+          <Button variant={"ghost"} onClick={() => scrollToSection("dashboard")}>
+            {translation("Dashboard")}
           </Button>
           <Link
             href="/docs/introduction"
@@ -129,6 +143,7 @@ export default function Navbar(): JSX.Element {
             </SheetClose>
           </SheetContent>
         </Sheet>
+      </div>
       </div>
     </header>
   );
