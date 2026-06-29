@@ -120,3 +120,90 @@
       1 100%;
   }
 }
+
+/* Drifting gradient auroras for the page background */
+.kz-aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.35;
+  will-change: transform;
+}
+
+.kz-aurora--1 {
+  top: -10%;
+  left: -5%;
+  width: 45vw;
+  height: 45vw;
+  max-width: 640px;
+  max-height: 640px;
+  background: radial-gradient(
+    circle at center,
+    hsl(var(--primary) / 0.55),
+    transparent 70%
+  );
+  animation: kz-drift-1 22s ease-in-out infinite alternate;
+}
+
+.kz-aurora--2 {
+  top: 30%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  max-width: 700px;
+  max-height: 700px;
+  background: radial-gradient(
+    circle at center,
+    hsl(160 70% 45% / 0.4),
+    transparent 70%
+  );
+  animation: kz-drift-2 28s ease-in-out infinite alternate;
+}
+
+.kz-aurora--3 {
+  bottom: -10%;
+  left: 25%;
+  width: 40vw;
+  height: 40vw;
+  max-width: 560px;
+  max-height: 560px;
+  background: radial-gradient(
+    circle at center,
+    hsl(190 80% 50% / 0.3),
+    transparent 70%
+  );
+  animation: kz-drift-3 25s ease-in-out infinite alternate;
+}
+
+@keyframes kz-drift-1 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8vw, 12vh, 0) scale(1.15);
+  }
+}
+
+@keyframes kz-drift-2 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-10vw, 8vh, 0) scale(1);
+  }
+}
+
+@keyframes kz-drift-3 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, -10vh, 0) scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-aurora {
+    animation: none;
+  }
+}
