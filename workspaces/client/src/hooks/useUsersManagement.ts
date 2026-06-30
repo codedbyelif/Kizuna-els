@@ -12,6 +12,9 @@ export function useUsersManagement() {
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // User pending removal — drives the confirm dialog.
+  const [userToRemove, setUserToRemove] = useState<User | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
   const translation = useTranslation();
 
   const fetchRolesWithUsers = useCallback(async () => {
@@ -107,19 +110,39 @@ export function useUsersManagement() {
     [selectedUser]
   );
 
+  // Opens the styled confirm dialog instead of the native window.confirm.
   const handleRemoveUser = useCallback(
-    async (userId: string) => {
-      if (window.confirm(translation("Are you sure you want to remove this user from the server?"))) {
-        try {
-          await apiHandler(`/api/user-management/delete-user/${userId}`, null, "DELETE");
-          await fetchRolesWithUsers();
-        } catch (err) {
-          console.error("Error removing user:", err);
-        }
-      }
+    (userId: string) => {
+      const user = getAllUsers().find((u) => u.id === userId) || null;
+      setUserToRemove(user ?? ({ id: userId } as User));
     },
-    [fetchRolesWithUsers] // eslint-disable-line react-hooks/exhaustive-deps
+    [getAllUsers]
   );
+
+  // Actually performs the deletion once confirmed in the dialog.
+  const confirmRemoveUser = useCallback(async () => {
+    if (!userToRemove) return;
+    setIsRemoving(true);
+    try {
+      const res = await apiHandler(
+        `/api/user-management/delete-user/${userToRemove.id}`,
+        null,
+        "DELETE"
+      );
+      if (res?.error) {
+        console.error("Error removing user:", res.error);
+        return;
+      }
+      await fetchRolesWithUsers();
+      setUserToRemove(null);
+    } catch (err) {
+      console.error("Error removing user:", err);
+    } finally {
+      setIsRemoving(false);
+    }
+  }, [userToRemove, fetchRolesWithUsers]);
+
+  const cancelRemoveUser = useCallback(() => setUserToRemove(null), []);
 
   const handleSaveUserDetails = useCallback(async () => {
     if (selectedUser) {
@@ -208,5 +231,10 @@ export function useUsersManagement() {
     handleUsernameChange,
     handleAvatarChange,
     refreshData: fetchRolesWithUsers,
+    // Remove-confirm dialog
+    userToRemove,
+    isRemoving,
+    confirmRemoveUser,
+    cancelRemoveUser,
   };
 }

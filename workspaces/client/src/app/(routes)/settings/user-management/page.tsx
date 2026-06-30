@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
+import { Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import UsersTable from "./table/UsersTable";
 import UserSearchBar from "./table/UserSearchBar";
 import EditUserDialog from "./dialogs/EditUserDialog";
 import ManageRoleDialog from "./dialogs/ManageRoleDialog";
+import RemoveUserDialog from "./dialogs/RemoveUserDialog";
 import { useUsersManagement } from "@/hooks/useUsersManagement";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -30,15 +32,26 @@ export default function UsersManagement(): JSX.Element {
     handleUsernameChange,
     handleAvatarChange,
     refreshData,
+    userToRemove,
+    isRemoving,
+    confirmRemoveUser,
+    cancelRemoveUser,
   } = useUsersManagement();
   return (
     <div className="sm:p-6 space-y-6">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold">{translation("Users Management")}</h1>
-          <p className="text-gray-500 dark:text-gray-400">
-            {translation("Manage users, assign roles, and edit user profiles")}
-          </p>
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+            <Users size={22} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold">
+              {translation("Users Management")}
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400">
+              {translation("Manage users, assign roles, and edit user profiles")}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -85,6 +98,13 @@ export default function UsersManagement(): JSX.Element {
         isOpen={isRoleDialogOpen}
         onClose={() => setIsRoleDialogOpen(false)}
         onAssignRole={handleSaveRoles}
+      />
+
+      <RemoveUserDialog
+        user={userToRemove}
+        isRemoving={isRemoving}
+        onConfirm={confirmRemoveUser}
+        onClose={cancelRemoveUser}
       />
     </div>
   );
