@@ -1,5 +1,7 @@
 import { ModeToggle } from "@/components/(routes)/marketing/Navbar/ModeToggle";
 import { LangToggle } from "@/components/ui/LangToggle";
+import NotificationBell from "@/components/(routes)/channels/NotificationBell";
+import PinnedMessages from "@/components/(routes)/channels/PinnedMessages";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { Hash, Volume2 } from "lucide-react";
@@ -32,6 +34,8 @@ const Header = () => {
         </div>
       )}
       <div className="flex justify-end w-full gap-2 px-4">
+        {currentUser && currentChannel && <PinnedMessages />}
+        {currentUser && <NotificationBell />}
         <SidebarTrigger />
         <ModeToggle />
         <LangToggle />
