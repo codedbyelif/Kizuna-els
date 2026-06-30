@@ -18,6 +18,14 @@ export const useTranslation = () => {
   }, []);
 
   useEffect(() => {
+    // English is the source language (keys are English), so there is no
+    // en.json — fall back to showing the keys themselves. Other locales load
+    // their translation file.
+    if (languagePreference === "en") {
+      setTranslations({});
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     import(`@/locales/${languagePreference}.json`)
       .then((module) => {

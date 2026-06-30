@@ -1,7 +1,7 @@
 import { getCookie } from "cookies-next";
 
 export const supportedLocales = ["en", "tr"];
-export const defaultLocale = "en";
+export const defaultLocale = "tr";
 
 export const useFormattedDate = () => {
   const languagePreference = getCookie("languagePreference");
