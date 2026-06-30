@@ -30,3 +30,5 @@ yarn-error.log*
 *.backup
 *.sql.dump
 db_cluster-*
+# TypeScript incremental build cache
+*.tsbuildinfo
