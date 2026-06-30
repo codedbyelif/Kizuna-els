@@ -94,6 +94,51 @@
     --sidebar-border: 240 3.7% 12%;
     --sidebar-ring: 130 62% 38%;
   }
+
+  .pink {
+    --background: 340 100% 99%;
+    --foreground: 336 30% 18%;
+
+    --card: 340 100% 99.5%;
+    --card-foreground: 336 30% 18%;
+
+    --popover: 340 100% 99.5%;
+    --popover-foreground: 336 30% 18%;
+
+    --primary: 330 81% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 336 70% 94%;
+    --secondary-foreground: 336 40% 25%;
+
+    --muted: 336 60% 95.5%;
+    --muted-foreground: 336 15% 50%;
+
+    --accent: 330 80% 92%;
+    --accent-foreground: 336 40% 25%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 336 50% 89%;
+    --input: 336 50% 89%;
+    --ring: 330 81% 60%;
+
+    --chart-1: 330 81% 60%;
+    --chart-2: 300 70% 60%;
+    --chart-3: 350 75% 65%;
+    --chart-4: 280 65% 65%;
+    --chart-5: 320 70% 55%;
+
+    --sidebar-background: 336 80% 97%;
+    --sidebar-foreground: 336 30% 18%;
+    --sidebar-primary: 330 81% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 330 80% 92%;
+    --sidebar-accent-foreground: 336 40% 25%;
+    --sidebar-border: 336 50% 88%;
+    --sidebar-ring: 330 81% 60%;
+  }
 }
 
 @layer base {
@@ -118,6 +163,40 @@
         rgba(128, 128, 128, 0)
       )
       1 100%;
+  }
+}
+
+/* Onboarding tutorial: highlight the element the spotlight points at, so the
+   user can clearly see which input/button/control is being referred to. */
+.kz-tutorial-target {
+  position: relative;
+  z-index: 61; /* above the tutorial overlay (z-60) so the border is visible */
+  border-radius: 0.5rem;
+  outline: 2px solid hsl(var(--primary)) !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px hsl(var(--primary) / 0.25),
+    0 0 16px 2px hsl(var(--primary) / 0.45) !important;
+  animation: kz-tutorial-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes kz-tutorial-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px hsl(var(--primary) / 0.2),
+      0 0 14px 2px hsl(var(--primary) / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px hsl(var(--primary) / 0.32),
+      0 0 22px 4px hsl(var(--primary) / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-tutorial-target {
+    animation: none;
   }
 }
 
