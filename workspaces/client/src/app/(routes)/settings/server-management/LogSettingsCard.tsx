@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { SettingsCardHeader } from "@/components/(routes)/settings/SettingsCardHeader";
+import { ScrollText } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -37,13 +33,14 @@ export const LogSettingsCard: FC<LogSettingsProps> = ({
 }) => {
   const translation = useTranslation();
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translation("Log Settings")}</CardTitle>
-        <CardDescription>
-          {translation("Configure how user activity is logged in your server")}
-        </CardDescription>
-      </CardHeader>
+    <Card className="border-l-4 border-l-primary/60">
+      <SettingsCardHeader
+        icon={<ScrollText size={20} />}
+        title={translation("Log Settings")}
+        description={translation(
+          "Configure how user activity is logged in your server",
+        )}
+      />
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <Label htmlFor="log-enabled">

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save } from "lucide-react";
+import { Save, Server } from "lucide-react";
 import { AuthenticationTab } from "./tabs-content/Authentication";
 import { CapacitiesTab } from "./tabs-content/Capacities";
 import { FileSharingTab } from "./tabs-content/FileSharing";
@@ -26,16 +26,21 @@ export default function TechnicalDetails(): JSX.Element {
 
   return (
     <div className="flex-1 space-y-6 p-1 md:p-8">
-      <div className="flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {translation("Technical Details")}
-        </h1>
-        <p className="text-muted-foreground">
-          {translation(
-            "Configure server technical settings, capacities, and file sharing limits",
-          )}
+      <div className="flex items-center gap-3 border-b pb-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+          <Server size={22} />
+        </span>
+        <div className="flex flex-col space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {translation("Technical Details")}
+          </h1>
+          <p className="text-muted-foreground">
+            {translation(
+              "Configure server technical settings, capacities, and file sharing limits",
+            )}
           .
-        </p>
+          </p>
+        </div>
       </div>
 
       <Tabs defaultValue="authentication" className="w-full">

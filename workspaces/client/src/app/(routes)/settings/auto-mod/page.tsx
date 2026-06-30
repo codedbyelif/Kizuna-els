@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Save, RefreshCw } from "lucide-react";
+import { Save, RefreshCw, ShieldAlert } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
 import { ContentFiltersTab } from "./tabs-content/content-filter/ContentFiltersTab";
@@ -58,11 +58,18 @@ export default function AutoModSettingsPage(): JSX.Element {
   return (
     <div className="md:p-6 p-0 space-y-6 w-full">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{translation("AutoMod Settings")}</h1>
-          <p className="text-muted-foreground">
-            {translation("Configure automated moderation for your server")}
-          </p>
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+            <ShieldAlert size={22} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold">
+              {translation("AutoMod Settings")}
+            </h1>
+            <p className="text-muted-foreground">
+              {translation("Configure automated moderation for your server")}
+            </p>
+          </div>
         </div>
       </div>
 

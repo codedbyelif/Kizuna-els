@@ -5,7 +5,7 @@ import { ServerIdentityCard } from "./ServerIdentityCard";
 import { WelcomeSettingsCard } from "./WelcomeSettingsCard";
 import { LogSettingsCard } from "./LogSettingsCard";
 import { useServerSettings } from "@/hooks/useServerSettings";
-import { Save, RefreshCw } from "lucide-react";
+import { Save, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { LoadingSpinner } from "@/components/(routes)/settings/LoadingSpinner";
 
@@ -35,7 +35,10 @@ export default function ServerOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3 border-b pb-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+          <SlidersHorizontal size={22} />
+        </span>
         <h1 className="text-3xl font-bold tracking-tight">
           {translation("Server Overview Settings")}
         </h1>

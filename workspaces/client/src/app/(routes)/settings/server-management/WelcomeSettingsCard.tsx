@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { SettingsCardHeader } from "@/components/(routes)/settings/SettingsCardHeader";
+import { Hand } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -32,15 +28,14 @@ export const WelcomeSettingsCard: FC<WelcomeSettingsProps> = ({
 }) => {
   const translation = useTranslation();
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translation("Welcome Settings")}</CardTitle>
-        <CardDescription>
-          {translation(
-            "Configure what new users see when they first join your server",
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Card className="border-l-4 border-l-primary/60">
+      <SettingsCardHeader
+        icon={<Hand size={20} />}
+        title={translation("Welcome Settings")}
+        description={translation(
+          "Configure what new users see when they first join your server",
+        )}
+      />
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="welcome-channel">
