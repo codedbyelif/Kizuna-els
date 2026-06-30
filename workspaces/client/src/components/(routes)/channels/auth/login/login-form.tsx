@@ -59,6 +59,14 @@ export function LoginForm({
         data,
         "GET",
       );
+      // Banned users (or any failed login) come back without an access token.
+      if (!response?.access_token) {
+        form.setError("password", {
+          message:
+            response?.error || translation("Login failed. Please try again."),
+        });
+        return;
+      }
       onClose();
       changeUser(response.access_token);
     } catch (error) {

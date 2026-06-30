@@ -17,6 +17,7 @@ export const getUsers = async (req: Request, res: Response) => {
     }
 
     const formattedUsers = data.users.map((user) => ({
+      id: user.id,
       sub: user.user_metadata.sub,
       email: user.user_metadata.email,
       username: user.user_metadata.username,

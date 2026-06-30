@@ -19,6 +19,32 @@ export const login = async (req: Request, res: Response) => {
     return res.status(400).json({ error: error.message });
   }
 
+  // Block banned users. Use a fresh service_role client: the `supabase`
+  // instance above just signed in as this user, so reusing it would query
+  // `bans` under that user's (RLS-restricted) context and miss the row.
+  const adminClient = createSupabaseClient();
+  const { data: banRows } = await adminClient
+    .from("bans")
+    .select("id, reason, expires_at")
+    .eq("user_id", data.user.id)
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  const ban = banRows?.[0];
+  if (ban) {
+    const expired =
+      ban.expires_at && new Date(ban.expires_at).getTime() < Date.now();
+    if (expired) {
+      await adminClient.from("bans").delete().eq("id", ban.id);
+    } else {
+      return res.status(403).json({
+        error: "You are banned from this server.",
+        reason: ban.reason,
+        banned: true,
+      });
+    }
+  }
+
   const formattedUser = {
     sub: data.user.user_metadata.sub,
     email: data.user.user_metadata.email,

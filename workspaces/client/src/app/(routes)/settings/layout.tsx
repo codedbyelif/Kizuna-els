@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGlobalContext } from "@/context/GlobalContext";
+import OnboardingTutorial from "@/components/(routes)/channels/tutorial/OnboardingTutorial";
 
 interface NavItem {
   name: string;
@@ -119,12 +120,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       path: "/settings/auto-mod",
       permission: currentUser.role.permissions.manage_automod,
     },
-    // {
-    //   name: translation("Bans Management"),
-    //   icon: <UserX size={20} />,
-    //   path: "/settings/bans-management",
-    //   permission: currentUser.role.permissions.manage_bans,
-    // },
+    {
+      name: translation("Ban System"),
+      icon: <UserX size={20} />,
+      path: "/settings/bans-management",
+      permission: currentUser.role.permissions.manage_bans,
+    },
   ];
 
   const checkPermission = (path: string) => {
@@ -177,9 +178,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     href={item.path}
                     key={item.name}
                     className={`flex items-center ${collapsed ? "justify-center" : "justify-start"}
-                px-3 py-3 rounded-md transition-colors
+                relative px-3 py-3 rounded-md transition-colors
                 group hover:bg-secondary
-                ${pathname === item.path ? "bg-secondary" : ""}`}
+                ${
+                  pathname === item.path
+                    ? "bg-primary/10 text-primary before:absolute before:left-0 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:rounded-r before:bg-primary"
+                    : "text-foreground/70 hover:text-foreground"
+                }`}
                     onClick={() => isMobile && setCollapsed(true)}
                   >
                     <div className="flex items-center">
@@ -201,6 +206,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex-1 flex flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
+
+      <OnboardingTutorial />
     </div>
   );
 }
