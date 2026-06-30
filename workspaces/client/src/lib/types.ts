@@ -71,6 +71,8 @@ export interface Server {
   welcome_channel: string;
   technical_details: technical_details;
   logChannel: string;
+  onboarding_completed: boolean;
+  onboarding_steps: Record<string, boolean>;
   roles: Role[];
   channels: Channel[];
 }
@@ -95,6 +97,8 @@ export interface GlobalContextType {
   currentServer: Server | null;
   serverList: Server[];
   loading: boolean;
+  replyingTo: any;
+  setReplyingTo: any;
 }
 
 export const initialGlobalContext: GlobalContextType = {
@@ -112,4 +116,6 @@ export const initialGlobalContext: GlobalContextType = {
   reloadServerList: () => {},
   serverList: [],
   loading: true,
+  replyingTo: null,
+  setReplyingTo: () => {},
 };

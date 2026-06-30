@@ -1,21 +1,63 @@
-import { useState, useEffect, useCallback } from "react";
-import { Send, Upload, X } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Send, Upload, X, Hash, AtSign } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useMentionAutocomplete } from "@/hooks/useMentionAutocomplete";
 import { useTranslation } from "@/hooks/useTranslation";
 import Image from "next/image";
-import { sendMessage } from "@/lib/messages";
+import { sendMessage, clearChannel } from "@/lib/messages";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MicOff } from "lucide-react";
+import { apiHandler } from "@/lib/handlers/api";
+import { getCurrentAccountToken } from "@/lib/utils";
+import GifPicker from "./GifPicker";
 
 export default function MessageInput() {
-  const { currentUser, currentChannel } = useGlobalContext();
+  const {
+    currentUser,
+    currentChannel,
+    currentServer,
+    replyingTo,
+    setReplyingTo,
+    fetchMessages,
+  } = useGlobalContext();
+  const canManageMessages = !!currentUser?.role?.permissions?.manage_messages;
   const translation = useTranslation();
   const [inputValue, setInputValue] = useState<string>("");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [selectedPreview, setSelectedPreview] = useState<string | null>(null); // Açılacak görseli tutacak state
+  const [channelBanned, setChannelBanned] = useState(false);
+
+  // @user / #channel autocomplete
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mention = useMentionAutocomplete();
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Re-detect a mention token whenever value/caret changes.
+  const refreshMention = (value: string) => {
+    const caret = inputRef.current?.selectionStart ?? value.length;
+    mention.detect(value, caret);
+    setActiveIndex(0);
+  };
+
+  const pickSuggestion = (index: number) => {
+    const s = mention.suggestions[index];
+    if (!s) return;
+    const { value, caret } = mention.applySuggestion(inputValue, s);
+    setInputValue(value);
+    // Restore caret just after the inserted mention.
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(caret, caret);
+      }
+    });
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,9 +98,43 @@ export default function MessageInput() {
     };
   }, [handlePaste]);
 
+  // Reflect channel bans in the UI: if the current user is banned from this
+  // channel, switch the composer to a read-only notice. (The DB also enforces
+  // this via RLS, so this is purely for feedback.)
+  useEffect(() => {
+    const myId = getCurrentAccountToken(currentServer);
+    if (!myId || !currentChannel) {
+      setChannelBanned(false);
+      return;
+    }
+    let active = true;
+    apiHandler("/api/channel-management/get-channel-bans", null, "GET")
+      .then((res) => {
+        if (!active) return;
+        const now = Date.now();
+        const banned = (res?.bans || []).some(
+          (b: { user_id: string; channel_id: number; expires_at: string | null }) =>
+            b.user_id === myId &&
+            b.channel_id === currentChannel &&
+            (!b.expires_at || new Date(b.expires_at).getTime() > now),
+        );
+        setChannelBanned(banned);
+      })
+      .catch(() => active && setChannelBanned(false));
+    return () => {
+      active = false;
+    };
+  }, [currentServer, currentChannel]);
+
   if (!currentUser || !currentChannel) {
     return null;
   }
+
+  // When the user is in the "kurallar" channel, expose this input as the
+  // tutorial target so the onboarding spotlight points at where to type a rule.
+  const onRulesChannel =
+    currentServer?.channels?.find((c: any) => c.id === currentChannel)
+      ?.channel_name?.toLowerCase() === "kurallar";
 
   async function handleSubmit() {
     if (!currentUser) {
@@ -70,16 +146,34 @@ export default function MessageInput() {
     if (trimmedInput === "" && selectedFiles.length === 0) {
       return;
     }
+
+    // /clear command — wipe the channel (manage_messages only).
+    if (trimmedInput === "/clear" && canManageMessages) {
+      setInputValue("");
+      await clearChannel(currentChannel);
+      await fetchMessages();
+      return;
+    }
+
     await sendMessage(
       trimmedInput,
       selectedFiles,
       currentUser.id,
-      currentChannel
+      currentChannel,
+      [],
+      replyingTo?.id ?? null
     );
 
     setInputValue("");
     setSelectedFiles([]);
     setPreviewUrls([]);
+    setReplyingTo(null);
+  }
+
+  async function handleSendGif(url: string) {
+    if (!currentUser || !currentChannel) return;
+    // GIFs are already-hosted URLs — send immediately, no upload, no text.
+    await sendMessage("", [], currentUser.id, currentChannel, [url]);
   }
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -102,8 +196,37 @@ export default function MessageInput() {
     setPreviewUrls(prevUrls => prevUrls.filter((_, i) => i !== index));
   }
 
+  if (channelBanned) {
+    return (
+      <div className="w-full absolute bottom-0 bg-background p-4">
+        <div className="flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
+          <MicOff size={16} />
+          {translation("You are banned from sending messages in this channel.")}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full absolute bottom-0 bg-background p-2 flex flex-col gap-4">
+    <div className="w-full absolute bottom-0 bg-background p-2 flex flex-col gap-2">
+      {replyingTo && (
+        <div className="flex items-center justify-between gap-2 rounded-md border-l-2 border-primary bg-secondary/60 px-3 py-1.5 text-sm">
+          <span className="truncate text-muted-foreground">
+            {translation("Replying to")}{" "}
+            <span className="font-medium text-foreground">
+              {replyingTo.userData?.user?.username}
+            </span>
+            {replyingTo.message ? `: ${replyingTo.message}` : ""}
+          </span>
+          <button
+            type="button"
+            onClick={() => setReplyingTo(null)}
+            className="shrink-0 text-muted-foreground hover:text-foreground"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
       {selectedFiles.length > 0 && (
         <div className="flex gap-2 flex-wrap">
           {selectedFiles.map((file, index) => (
@@ -155,7 +278,10 @@ export default function MessageInput() {
           ))}
         </div>
       )}
-      <div className="flex items-center gap-4 p-2 w-full">
+      <div
+        className="relative flex items-center gap-4 p-2 w-full"
+        data-tutorial={onRulesChannel ? "rule_input" : undefined}
+      >
         <input
           id="file-upload"
           type="file"
@@ -171,10 +297,94 @@ export default function MessageInput() {
           <Upload />
         </Button>
 
+        <GifPicker onSelect={handleSendGif} />
+
+        {/* Mention / channel autocomplete dropdown */}
+        {mention.active && (
+          <div className="absolute bottom-full left-16 z-50 mb-2 flex max-h-[40vh] w-72 max-w-[calc(100%-5rem)] flex-col overflow-hidden rounded-lg border bg-popover shadow-lg">
+            <div className="flex shrink-0 items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground">
+              {mention.trigger === "@" ? (
+                <>
+                  <AtSign size={12} /> {translation("Members")}
+                </>
+              ) : (
+                <>
+                  <Hash size={12} /> {translation("Channels")}
+                </>
+              )}
+            </div>
+            <ul className="flex-1 overflow-y-auto py-1">
+              {mention.suggestions.map((s, i) => (
+                <li key={`${s.type}-${s.value}`}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pickSuggestion(i);
+                    }}
+                    onMouseEnter={() => setActiveIndex(i)}
+                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
+                      i === activeIndex ? "bg-secondary" : "hover:bg-secondary/60"
+                    }`}
+                  >
+                    {s.type === "user" ? (
+                      <Avatar className="size-6">
+                        <AvatarImage src={s.photo_url} alt={s.label} />
+                        <AvatarFallback className="text-[10px]">
+                          {s.label.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <Hash size={16} className="text-muted-foreground" />
+                    )}
+                    <span className="truncate">{s.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <Input
+          ref={inputRef}
           value={inputValue}
-          onChange={e => setInputValue(e.target.value)}
+          onChange={e => {
+            setInputValue(e.target.value);
+            refreshMention(e.target.value);
+          }}
+          onKeyUp={e => {
+            // Keep detection in sync when moving the caret with arrows/clicks.
+            if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+              refreshMention((e.target as HTMLInputElement).value);
+            }
+          }}
           onKeyDown={e => {
+            if (mention.active) {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActiveIndex(i => (i + 1) % mention.suggestions.length);
+                return;
+              }
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActiveIndex(
+                  i =>
+                    (i - 1 + mention.suggestions.length) %
+                    mention.suggestions.length,
+                );
+                return;
+              }
+              if (e.key === "Enter" || e.key === "Tab") {
+                e.preventDefault();
+                pickSuggestion(activeIndex);
+                return;
+              }
+              if (e.key === "Escape") {
+                e.preventDefault();
+                mention.reset();
+                return;
+              }
+            }
             if (e.key === "Enter") handleSubmit();
           }}
           className="flex items-center gap-2 w-full h-[60px]"

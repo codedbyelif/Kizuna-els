@@ -1,6 +1,51 @@
 import { useGlobalContext } from "@/context/GlobalContext";
 import { createSupabaseClient } from "../../../shared/src/supabase/createClient";
 import { v4 as uuidv4 } from "uuid";
+import { apiHandler } from "./handlers/api";
+
+/** Deletes all messages in a channel (the /clear command). */
+export async function clearChannel(channel_id: number) {
+  return apiHandler(
+    "/api/channel-management/clear-channel",
+    { channel_id },
+    "POST",
+  );
+}
+
+/** Deletes a single message (own message, or with manage_messages). */
+export async function deleteMessage(
+  message_id: number,
+  user_role_id: number,
+  can_manage = false,
+) {
+  return apiHandler(
+    "/api/channel-management/delete-message",
+    { message_id, user_role_id, can_manage },
+    "POST",
+  );
+}
+
+/** Pins or unpins a message (manage_messages). */
+export async function pinMessage(message_id: number, pinned: boolean) {
+  return apiHandler(
+    "/api/channel-management/pin-message",
+    { message_id, pinned },
+    "POST",
+  );
+}
+
+/** Edits your own message's text. */
+export async function editMessage(
+  message_id: number,
+  user_role_id: number,
+  message: string,
+) {
+  return apiHandler(
+    "/api/channel-management/edit-message",
+    { message_id, user_role_id, message },
+    "POST",
+  );
+}
 
 const supabase = createSupabaseClient();
 
@@ -30,9 +75,14 @@ export async function sendMessage(
   inputValue: string,
   files: File[],
   user_id: number,
-  channel_id: number
+  channel_id: number,
+  // Already-hosted media URLs (e.g. Tenor GIFs) sent as-is, no upload needed.
+  extraUrls: string[] = [],
+  // Id of the message being replied to, if any.
+  replyTo: number | null = null
 ) {
-  const fileUrls = await uploadFiles(files);
+  const uploadedUrls = await uploadFiles(files);
+  const fileUrls = [...uploadedUrls, ...extraUrls];
 
   const { data: user_role, error: userRolesError } = await supabase
     .from("user_roles")
@@ -51,6 +101,7 @@ export async function sendMessage(
       files: fileUrls.length > 0 ? fileUrls : [],
       user_role_id: user_role.id,
       channel_id,
+      reply_to: replyTo,
     },
   ]);
 

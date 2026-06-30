@@ -31,6 +31,8 @@ export const GlobalContextProvider = ({
   const [serverList, setServerList] = useState<Server[]>([]);
   const [currentChannel, setCurrentChannel] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  // Message currently being replied to (shared between Messages + composer).
+  const [replyingTo, setReplyingTo] = useState<any>(null);
   const supabase = createSupabaseClient();
 
   useEffect(() => {
@@ -119,6 +121,13 @@ export const GlobalContextProvider = ({
         message,
         files,
         created_at,
+        reply_to,
+        pinned,
+        replyTo:messages!reply_to(
+          id,
+          message,
+          userData:user_roles(user:users(username))
+        ),
         userData:user_roles(
           id,
           user:users(id, username, photo_url),
@@ -226,6 +235,8 @@ export const GlobalContextProvider = ({
         changeChannel: handleChangeChannel,
         setCurrentChannel,
         setCurrentServer,
+        replyingTo,
+        setReplyingTo,
       }}
     >
       {children}
