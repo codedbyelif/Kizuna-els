@@ -9,6 +9,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "rzaovnuywoiiquidnqhe.supabase.co",
       },
+      // Tenor (GIF picker) — GIFs are sent as remote URLs from these hosts.
+      { protocol: "https", hostname: "media.tenor.com" },
+      { protocol: "https", hostname: "media1.tenor.com" },
+      { protocol: "https", hostname: "c.tenor.com" },
     ],
   },
   env: {
