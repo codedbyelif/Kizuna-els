@@ -24,11 +24,16 @@ export function NavTabs() {
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       {currentUser && (
         <Tabs defaultValue="channels" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 gap-2">
-            <TabsTrigger value="channels">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-2 rounded-full p-1.5">
+            <TabsTrigger value="channels" className="rounded-full py-2 text-sm">
               {translation("Channels")}
             </TabsTrigger>
-            <TabsTrigger value="users">{translation("Users")}</TabsTrigger>
+            <TabsTrigger
+              value="users"
+              className="rounded-full py-2 text-sm text-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              {translation("Users")}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="channels" className="mt-4">
