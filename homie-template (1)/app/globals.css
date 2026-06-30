@@ -96,3 +96,25 @@ html {
     @apply bg-black text-foreground;
   }
 }
+
+/* Dark, subtle scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #000;
+}
+::-webkit-scrollbar-thumb {
+  background: #1a1a1a;
+  border-radius: 9999px;
+  border: 2px solid #000;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a2a2a;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #1a1a1a #000;
+}

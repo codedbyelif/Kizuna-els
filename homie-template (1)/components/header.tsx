@@ -109,37 +109,20 @@ export function Header() {
             </a>
           </nav>
 
-          <div className="hidden md:flex items-center gap-1">
-            <button
-              className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 transition-all duration-300 group overflow-hidden ${
-                isScrolled ? "border-zinc-300" : "border-border"
-              }`}
+          <div className="hidden md:flex items-center gap-2">
+            <a
+              href="/host"
+              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <span
-                className={`absolute inset-0 rounded-full scale-x-0 origin-right group-hover:scale-x-100 transition-transform duration-300 ${
-                  isScrolled ? "bg-black" : "bg-foreground"
-                }`}
-              />
-              <span
-                className={`text-sm pr-3 relative z-10 transition-colors duration-300 ${
-                  isScrolled ? "text-foreground group-hover:text-background" : "text-foreground group-hover:text-background"
-                }`}
-              >
-                Get Started
-              </span>
-              <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
-                <ArrowRight
-                  className={`w-4 h-4 group-hover:opacity-0 absolute transition-opacity duration-300 ${
-                    isScrolled ? "text-foreground" : "text-foreground"
-                  }`}
-                />
-                <ArrowUpRight
-                  className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-all duration-300 ${
-                    isScrolled ? "text-foreground group-hover:text-background" : "text-foreground group-hover:text-background"
-                  }`}
-                />
-              </span>
-            </button>
+              Host your own
+            </a>
+            <a
+              href="/join"
+              className="group flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+            >
+              Join a server
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
           </div>
 
           <button
@@ -204,10 +187,11 @@ export function Header() {
             <div
               className={`flex flex-col gap-3 mt-4 pt-4 border-t ${isScrolled ? "border-white/10" : "border-border"}`}
             >
-              <a href="#" className={isScrolled ? "text-foreground" : "text-foreground"}>
-                Login
+              <a href="/host" className="text-foreground">
+                Host your own
               </a>
-              <button
+              <a
+                href="/join"
                 className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 w-fit transition-all duration-300 group overflow-hidden ${
                   isScrolled ? "border-zinc-300" : "border-border"
                 }`}
@@ -236,7 +220,7 @@ export function Header() {
                     }`}
                   />
                 </span>
-              </button>
+              </a>
             </div>
           </nav>
         )}

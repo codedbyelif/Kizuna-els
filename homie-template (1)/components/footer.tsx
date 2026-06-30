@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Twitter, Linkedin, Instagram, Facebook } from "lucide-react"
+import { Linkedin, Github, Mail } from "lucide-react"
 
 const footerLinks = {
   product: [
@@ -10,8 +10,8 @@ const footerLinks = {
   ],
   resources: [
     { label: "GitHub", href: "https://github.com/meduware" },
-    { label: "Privacy", href: "#" },
-    { label: "Contact", href: "mailto:contact@enesceylan.dev" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/meduware/" },
+    { label: "Contact", href: "mailto:contact@meduware" },
   ],
 }
 
@@ -48,28 +48,29 @@ export function Footer() {
               <p className="text-sm text-muted-foreground mb-6">Privacy-first chat, self-hosted.</p>
               <div className="flex gap-4">
                 <Link
-                  href="#"
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                >
-                  <Twitter className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="#"
+                  href="https://www.linkedin.com/company/meduware/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
                   <Linkedin className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="#"
+                  href="https://github.com/meduware"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
-                  <Instagram className="w-4 h-4" />
+                  <Github className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="#"
+                  href="mailto:contact@meduware"
+                  aria-label="Email"
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
-                  <Facebook className="w-4 h-4" />
+                  <Mail className="w-4 h-4" />
                 </Link>
               </div>
             </div>
