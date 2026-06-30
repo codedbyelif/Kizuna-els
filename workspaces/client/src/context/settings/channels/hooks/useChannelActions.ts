@@ -82,5 +82,36 @@ export const useChannelActions = () => {
         }
     }
 
-    return { updateChannel, deleteChannel, createChannel };
+    // Persist a new ordering. `ordered` is the full channel list in its new
+    // visual order; we assign index by position and save the ones that moved.
+    async function reorderChannels(ordered: { id: number }[]) {
+        if (!currentServer) return;
+
+        const changed = ordered
+            .map((c, i) => ({ id: c.id, index: i }))
+            .filter(({ id, index }) => {
+                const existing = currentServer.channels.find((c) => c.id === id);
+                return existing && existing.index !== index;
+            });
+
+        if (changed.length === 0) return;
+
+        // Optimistically reflect the new indices locally.
+        const updatedChannels = currentServer.channels.map((c) => {
+            const found = changed.find((x) => x.id === c.id);
+            return found ? { ...c, index: found.index } : c;
+        });
+        setCurrentServer({ ...currentServer, channels: updatedChannels });
+
+        const response = await apiHandler(
+            "/api/channel-management/reorder-channels",
+            { order: changed },
+            "PUT",
+        );
+        if (response?.error) {
+            console.error("Reorder failed:", response.error);
+        }
+    }
+
+    return { updateChannel, deleteChannel, createChannel, reorderChannels };
 };

@@ -29,7 +29,11 @@ export function RoleList({
             !
           </CardDescription>
           <div className="w-full pt-4">
-            <Button className="gap-2 w-full" onClick={onCreateRoleClick}>
+            <Button
+              data-tutorial="create_role"
+              className="gap-2 w-full"
+              onClick={onCreateRoleClick}
+            >
               <PlusCircle size={16} />
               {translation("Create Role")}
             </Button>

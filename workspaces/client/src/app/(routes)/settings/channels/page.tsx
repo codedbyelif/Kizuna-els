@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Hash } from "lucide-react";
 import { ChannelList } from "./panels/ChannelList";
 import { EmptyChannelState } from "./panels/EmptyChannelState";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -26,15 +27,20 @@ export default function RoleManagement() {
     <div className="h-full">
       <div className="md:p-4 py-6 overflow-y-auto h-full">
         <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-              {translation("Channels")}
-            </h1>
-            <p className="text-gray-600 dark:text-gray-300">
-              {translation(
-                "Create and manage channels and permissions for your server",
-              )}
-            </p>
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+              <Hash size={22} />
+            </span>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
+                {translation("Channels")}
+              </h1>
+              <p className="text-gray-600 dark:text-gray-300">
+                {translation(
+                  "Create and manage channels and permissions for your server",
+                )}
+              </p>
+            </div>
           </div>
         </div>
 
