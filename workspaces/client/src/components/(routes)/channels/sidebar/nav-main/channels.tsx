@@ -35,6 +35,11 @@ export function Channels() {
           .map((channel: Channel, index: number) => (
             <SidebarMenuItem
               key={index}
+              data-tutorial={
+                channel.channel_name?.toLowerCase() === "kurallar"
+                  ? "add_rule"
+                  : undefined
+              }
               onClick={() =>
                 handleChangeChannel(
                   channel.id,
@@ -42,14 +47,14 @@ export function Channels() {
                   currentServer.technical_details.port,
                 )
               }
-              className={`hover:bg-sidebar-accent text-foreground/50 ${channel.id === currentChannel && "bg-sidebar-accent text-foreground"} p-2 rounded-md hover:cursor-pointer flex gap-2 items-center transition-all`}
+              className={`hover:bg-sidebar-accent text-foreground/50 ${channel.id === currentChannel && "bg-sidebar-accent text-foreground"} p-2.5 rounded-md hover:cursor-pointer flex gap-2.5 items-center transition-all`}
             >
               {channel.channel_type === "text" ? (
-                <Hash className="h-4 w-4" />
+                <Hash className="h-5 w-5 shrink-0" />
               ) : (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-5 w-5 shrink-0" />
               )}
-              <span className="text-sm truncate max-w-[170px]">
+              <span className="text-base truncate max-w-[210px]">
                 {channel.channel_name}
               </span>
             </SidebarMenuItem>

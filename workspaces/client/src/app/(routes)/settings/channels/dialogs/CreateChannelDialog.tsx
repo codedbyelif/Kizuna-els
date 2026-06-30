@@ -36,7 +36,7 @@ export default function CreateChannelDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent data-tutorial="create_channel_dialog">
         <DialogHeader>
           <DialogTitle>{translation("Create New Channel")}</DialogTitle>
           <DialogDescription>

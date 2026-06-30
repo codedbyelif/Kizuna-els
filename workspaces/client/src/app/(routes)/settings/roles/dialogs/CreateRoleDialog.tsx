@@ -32,7 +32,7 @@ export function CreateRoleDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent data-tutorial="create_role_dialog">
         <DialogHeader>
           <DialogTitle>{translation("Create New Role")}</DialogTitle>
           <DialogDescription>

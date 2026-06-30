@@ -46,10 +46,26 @@ export function ServerSwitcher() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
+              data-tutorial="name_server"
               className="data-[state=open]:bg-accent hover:bg-accent"
             >
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">
+              <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/20 text-sm font-bold text-primary">
+                {/* fallback initial (shown when image is missing/broken) */}
+                <span>{currentServer?.server_name?.charAt(0) ?? "K"}</span>
+                {currentServer?.server_image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={currentServer.server_image}
+                    alt={currentServer.server_name}
+                    className="absolute inset-0 size-9 rounded-lg object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                )}
+              </div>
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-base font-semibold">
                   {currentServer && currentServer.server_name}
                 </span>
               </div>

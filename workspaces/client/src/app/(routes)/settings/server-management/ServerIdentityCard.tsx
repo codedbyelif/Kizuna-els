@@ -2,11 +2,12 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SettingsCardHeader } from "@/components/(routes)/settings/SettingsCardHeader";
 import { useTranslation } from "@/hooks/useTranslation";
-import { Upload } from "lucide-react";
+import { Upload, BadgeCheck } from "lucide-react";
 import { FC, useState, useRef } from "react";
 
 interface ServerIdentityProps {
@@ -46,19 +47,20 @@ export const ServerIdentityCard: FC<ServerIdentityProps> = ({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translation("Server Identity")}</CardTitle>
-        <CardDescription>
-          {translation("Customize how your server appears to users")}
-        </CardDescription>
-      </CardHeader>
+    <Card className="border-l-4 border-l-primary/60">
+      <SettingsCardHeader
+        icon={<BadgeCheck size={20} />}
+        title={translation("Server Identity")}
+        description={translation("Customize how your server appears to users")}
+      />
       <CardContent className="space-y-6">
         <div className="flex flex-col md:flex-row gap-6">
           <div className="flex flex-col items-center gap-4">
-            <Avatar className="h-24 w-24">
+            <Avatar className="h-24 w-24 ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
               <AvatarImage src={serverPhoto} />
-              <AvatarFallback className="text-2xl">{serverName.charAt(0)}</AvatarFallback>
+              <AvatarFallback className="bg-primary/15 text-2xl font-semibold text-primary">
+                {serverName.charAt(0)}
+              </AvatarFallback>
             </Avatar>
             <div className="flex items-center">
               <Input
@@ -80,6 +82,7 @@ export const ServerIdentityCard: FC<ServerIdentityProps> = ({
               <Label htmlFor="server-name">{translation("Server Name")}</Label>
               <Input
                 id="server-name"
+                data-tutorial="name_server_input"
                 value={serverName}
                 onChange={(e) => onServerNameChange(e.target.value)}
                 placeholder={translation(`Enter server name`)}
