@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings, Palette } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -23,6 +23,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import LoginDialog from "@/components/(routes)/channels/auth/login/login-dialog";
+import AppearanceDialog from "@/components/(routes)/channels/appearance/appearance-dialog";
 
 export function NavUser() {
   const { currentUser, currentServer, changeUser, loading } =
@@ -30,6 +31,7 @@ export function NavUser() {
   const { isMobile } = useSidebar();
   const translation = useTranslation();
   const [loginDialog, setLoginDialog] = useState(false);
+  const [appearanceDialog, setAppearanceDialog] = useState(false);
   // TODO: Need some sort of design for this.
 
   if (!currentUser || loading) {
@@ -69,6 +71,7 @@ export function NavUser() {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
+                data-tutorial="settings_menu"
                 className="data-[state=open]:bg-secondary hover:bg-secondary"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
@@ -116,6 +119,12 @@ export function NavUser() {
                   </DropdownMenuItem>
                 </Link>
               )}
+              <DropdownMenuItem onClick={() => setAppearanceDialog(true)}>
+                <div className="flex gap-2 items-center">
+                  <Palette />
+                  <span>{translation("Appearance")}</span>
+                </div>
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => logout()}>
                 <div className="flex gap-2 items-center">
                   <LogOut />
@@ -125,6 +134,10 @@ export function NavUser() {
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuItem>
+        <AppearanceDialog
+          isOpen={appearanceDialog}
+          onClose={() => setAppearanceDialog(false)}
+        />
       </SidebarMenu>
     );
   }
