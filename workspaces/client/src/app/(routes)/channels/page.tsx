@@ -3,8 +3,24 @@
 import Header from "@/components/(routes)/channels/Header";
 import MessageInput from "@/components/(routes)/channels/message/MessageInput";
 import Messages from "@/components/(routes)/channels/message/Messages";
+import Onboarding from "@/components/(routes)/channels/Onboarding";
+import OnboardingTutorial from "@/components/(routes)/channels/tutorial/OnboardingTutorial";
+import { useGlobalContext } from "@/context/GlobalContext";
+import { getCurrentAccountToken } from "@/lib/utils";
 
 export default function Page() {
+  const { currentServer, currentUser, loading } = useGlobalContext();
+
+  // Until the user has: a connected server + a login + a username, run the
+  // multi-step onboarding (server → sign in → username) instead of the chat.
+  if (!loading) {
+    const loggedIn = currentServer ? !!getCurrentAccountToken(currentServer) : false;
+    const hasUsername = !!currentUser?.user?.username;
+    if (!currentServer || !loggedIn || !hasUsername) {
+      return <Onboarding />;
+    }
+  }
+
   return (
     <>
       <Header />
@@ -14,6 +30,7 @@ export default function Page() {
         </div>
         <MessageInput />
       </div>
+      <OnboardingTutorial />
     </>
   );
 }

@@ -1,25 +1,21 @@
 "use client";
 
-import About from "@/components/(routes)/marketing/(sections)/About";
-import Contributor from "@/components/(routes)/marketing/(sections)/Contributer";
-import DashboardShowcase from "@/components/(routes)/marketing/(sections)/DashboardShowcase";
-import Footer from "@/components/(routes)/marketing/(sections)/Footer";
-import Hero from "@/components/(routes)/marketing/(sections)/Hero";
-import PageBackground from "@/components/(routes)/marketing/(sections)/PageBackground";
-import Features from "@/components/(routes)/marketing/(sections)/Product";
-import Navbar from "@/components/(routes)/marketing/Navbar/Navbar";
+import { useEffect } from "react";
+
+// The marketing landing page now lives in the separate "homie" project.
+// Visiting the app root redirects there; override the target with
+// NEXT_PUBLIC_LANDING_URL if homie is hosted elsewhere.
+const LANDING_URL =
+  process.env.NEXT_PUBLIC_LANDING_URL || "http://localhost:3100";
 
 export default function Home(): JSX.Element {
+  useEffect(() => {
+    window.location.replace(LANDING_URL);
+  }, []);
+
   return (
-    <main className="relative flex flex-col items-center w-full">
-      <PageBackground />
-      <Navbar />
-      <Hero />
-      <About />
-      <Features />
-      <DashboardShowcase />
-      <Contributor />
-      <Footer />
+    <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+      <p className="text-sm">Yönlendiriliyor…</p>
     </main>
   );
 }
