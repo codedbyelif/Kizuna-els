@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:role-management\" \"npm run dev:user-management\" \"npm run dev:server-management\" \"npm run dev:channel-management\" \"npm run dev:log-management\"",
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:role-management\" \"npm run dev:user-management\" \"npm run dev:server-management\" \"npm run dev:channel-management\" \"npm run dev:log-management\" \"npm run dev:project-management\"",
     "dev:gateway": "ts-node-dev --respawn gateway/src/app.ts",
     "dev:template": "ts-node-dev --respawn services/template/app.ts",
     "dev:role-management": "ts-node-dev --respawn services/role-management/app.ts",
@@ -13,6 +13,7 @@
     "dev:server-management": "ts-node-dev --respawn services/server-management/app.ts",
     "dev:channel-management": "ts-node-dev --respawn services/channel-management/app.ts",
     "dev:log-management": "ts-node-dev --respawn services/log-management/app.ts",
+    "dev:project-management": "ts-node-dev --respawn services/project-management/app.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "lint": "eslint src/**/*.ts"

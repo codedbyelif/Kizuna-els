@@ -44,4 +44,10 @@ export const services = [
     port: 8006,
     isTokenRequired: false,
   },
+  {
+    domain: DOMAIN,
+    name: "project-management",
+    port: 8007,
+    isTokenRequired: false,
+  },
 ];
