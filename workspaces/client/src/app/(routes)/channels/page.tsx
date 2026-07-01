@@ -5,11 +5,13 @@ import MessageInput from "@/components/(routes)/channels/message/MessageInput";
 import Messages from "@/components/(routes)/channels/message/Messages";
 import Onboarding from "@/components/(routes)/channels/Onboarding";
 import OnboardingTutorial from "@/components/(routes)/channels/tutorial/OnboardingTutorial";
+import { IssuesView } from "@/components/(routes)/channels/issues/IssuesView";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { getCurrentAccountToken } from "@/lib/utils";
 
 export default function Page() {
-  const { currentServer, currentUser, loading } = useGlobalContext();
+  const { currentServer, currentUser, loading, showIssues } =
+    useGlobalContext();
 
   // Until the user has: a connected server + a login + a username, run the
   // multi-step onboarding (server → sign in → username) instead of the chat.
@@ -19,6 +21,15 @@ export default function Page() {
     if (!currentServer || !loggedIn || !hasUsername) {
       return <Onboarding />;
     }
+  }
+
+  // The "Issues" sidebar tab swaps the main area for the issue board.
+  if (showIssues) {
+    return (
+      <div className="absolute h-full w-full">
+        <IssuesView />
+      </div>
+    );
   }
 
   return (

@@ -49,6 +49,7 @@ export function useRoleManagement() {
               owner: false,
               manage_users: false,
               manage_server: false,
+              manage_issues: false,
             }),
           },
           "POST",

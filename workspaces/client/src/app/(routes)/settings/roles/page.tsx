@@ -43,6 +43,10 @@ export default function RoleManagement() {
         { id: "manage_users", label: "Manage Users" },
       ],
     },
+    {
+      name: "Issue Management",
+      permissions: [{ id: "manage_issues", label: "Manage Issues" }],
+    },
   ];
 
   return (

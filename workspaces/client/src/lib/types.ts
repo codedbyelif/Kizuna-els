@@ -23,6 +23,7 @@ export type userData = {
       manage_automod: boolean;
       manage_bans: boolean;
       manage_messages: boolean;
+      manage_issues: boolean;
     };
   };
 };
@@ -99,6 +100,8 @@ export interface GlobalContextType {
   loading: boolean;
   replyingTo: any;
   setReplyingTo: any;
+  showIssues: boolean;
+  setShowIssues: (v: boolean) => void;
 }
 
 export const initialGlobalContext: GlobalContextType = {
@@ -118,4 +121,6 @@ export const initialGlobalContext: GlobalContextType = {
   loading: true,
   replyingTo: null,
   setReplyingTo: () => {},
+  showIssues: false,
+  setShowIssues: () => {},
 };

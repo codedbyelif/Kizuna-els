@@ -33,6 +33,8 @@ export const GlobalContextProvider = ({
   const [loading, setLoading] = useState<boolean>(true);
   // Message currently being replied to (shared between Messages + composer).
   const [replyingTo, setReplyingTo] = useState<any>(null);
+  // Whether the main area shows the issue tracker instead of a chat channel.
+  const [showIssues, setShowIssuesRaw] = useState<boolean>(false);
   const supabase = createSupabaseClient();
 
   useEffect(() => {
@@ -233,6 +235,8 @@ export const GlobalContextProvider = ({
   ) {
     if (!currentServer) return;
 
+    // Selecting a chat channel leaves the issue tracker view.
+    setShowIssuesRaw(false);
     changeChannel(channel_id, ipAddress, port, setCurrentChannel);
   }
 
@@ -255,6 +259,8 @@ export const GlobalContextProvider = ({
         setCurrentServer,
         replyingTo,
         setReplyingTo,
+        showIssues,
+        setShowIssues: setShowIssuesRaw,
       }}
     >
       {children}
