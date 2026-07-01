@@ -4,6 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GlobalContextProvider } from "./GlobalContext";
 import { UserContextProvider } from "./general/user";
 import { ServerContextProvider } from "./general/server/ServerContext";
+import { VoiceProvider } from "./voice/VoiceProvider";
 
 export function ContextProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -17,7 +18,7 @@ export function ContextProviders({ children }: { children: React.ReactNode }) {
             themes={["light", "dark", "pink"]}
             disableTransitionOnChange
           >
-            {children}
+            <VoiceProvider>{children}</VoiceProvider>
             <SpeedInsights />
             <Toaster />
           </ThemeProvider>

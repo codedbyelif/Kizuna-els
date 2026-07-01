@@ -2,6 +2,7 @@
 
 import { NavTabs } from "./nav-tabs";
 import { NavUser } from "./nav-user";
+import { VoiceControlBar } from "@/components/(routes)/channels/voice/VoiceControlBar";
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +21,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavTabs />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="pb-10">
+        <VoiceControlBar />
         <NavUser />
       </SidebarFooter>
       <SidebarRail />
