@@ -23,33 +23,33 @@ export default function PinnedMessages() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Pin className="h-4 w-4" />
+        <Button variant="ghost" size="icon" className="relative size-10">
+          <Pin className="h-6 w-6" />
           {pinned.length > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
               {pinned.length}
             </span>
           )}
           <span className="sr-only">{translation("Pinned messages")}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0">
-        <div className="border-b px-3 py-2 text-sm font-semibold">
+      <DropdownMenuContent align="end" className="w-96 p-0">
+        <div className="border-b px-4 py-3 text-base font-semibold">
           {translation("Pinned messages")}
         </div>
-        <div className="max-h-80 overflow-y-auto">
+        <div className="max-h-96 overflow-y-auto">
           {pinned.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               {translation("No pinned messages.")}
             </p>
           ) : (
             <ul className="divide-y">
               {pinned.map((m: any) => (
-                <li key={m.id} className="px-3 py-2.5">
-                  <p className="text-xs font-medium text-muted-foreground">
+                <li key={m.id} className="px-4 py-3">
+                  <p className="text-sm font-medium text-muted-foreground">
                     {m.userData?.user?.username}
                   </p>
-                  <p className="break-words text-sm">{m.message}</p>
+                  <p className="break-words text-base">{m.message}</p>
                 </li>
               ))}
             </ul>

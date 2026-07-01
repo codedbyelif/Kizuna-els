@@ -283,7 +283,7 @@ export default function MessageInput() {
         </div>
       )}
       <div
-        className="relative flex items-center gap-1.5 w-full rounded-2xl border border-border bg-secondary/40 px-2 py-1.5 shadow-sm transition-colors focus-within:border-primary/60 focus-within:bg-secondary/60"
+        className="relative flex items-center gap-1.5 w-full rounded-2xl border border-border bg-secondary/40 pl-2 pr-6 py-1.5 shadow-sm transition-colors focus-within:border-primary/60 focus-within:bg-secondary/60"
         data-tutorial={onRulesChannel ? "rule_input" : undefined}
       >
         <input
