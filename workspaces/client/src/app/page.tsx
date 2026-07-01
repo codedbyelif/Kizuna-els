@@ -1,21 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-// The marketing landing page now lives in the separate "homie" project.
-// Visiting the app root redirects there; override the target with
-// NEXT_PUBLIC_LANDING_URL if homie is hosted elsewhere.
-const LANDING_URL =
-  process.env.NEXT_PUBLIC_LANDING_URL || "http://localhost:3100";
-
+// The marketing landing page lives in the separate "homie" project (port
+// 3100). Redirect there using the SAME host that served this page, so it works
+// from both http://localhost:8010 and http://<lan-ip>:8010. If homie isn't
+// running, the fallback link below lets the user jump straight into the app.
 export default function Home(): JSX.Element {
+  const [landingUrl, setLandingUrl] = useState<string>("");
+
   useEffect(() => {
-    window.location.replace(LANDING_URL);
+    const host = window.location.hostname;
+    const url = `http://${host}:3100`;
+    setLandingUrl(url);
+    window.location.replace(url);
   }, []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
       <p className="text-sm">Yönlendiriliyor…</p>
+      {landingUrl && (
+        <a
+          href="/channels"
+          className="text-sm text-primary underline underline-offset-4"
+        >
+          Uygulamaya git →
+        </a>
+      )}
     </main>
   );
 }
