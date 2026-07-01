@@ -141,7 +141,15 @@ const Messages = () => {
               )
               .eq("id", payload.new.reply_to)
               .single();
-            replyTo = parent;
+            // Flatten PostgREST array-shaped embeds to single objects.
+            const first = (v: any) => (Array.isArray(v) ? v[0] : v);
+            if (parent) {
+              const ud = first((parent as any).userData);
+              replyTo = {
+                ...parent,
+                userData: ud ? { ...ud, user: first(ud.user) } : null,
+              };
+            }
           }
 
           const newMessage = {

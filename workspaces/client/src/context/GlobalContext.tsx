@@ -147,7 +147,25 @@ export const GlobalContextProvider = ({
       return;
     }
 
-    setMessages(data || []);
+    // PostgREST returns embedded relations (replyTo, its userData/user) as
+    // arrays; flatten them to single objects so the UI can read
+    // msg.replyTo.userData.user.username directly.
+    const first = (v: any) => (Array.isArray(v) ? v[0] : v);
+    const normalized = (data || []).map((m: any) => {
+      const rt = first(m.replyTo);
+      if (rt) {
+        const ud = first(rt.userData);
+        m.replyTo = {
+          ...rt,
+          userData: ud ? { ...ud, user: first(ud.user) } : null,
+        };
+      } else {
+        m.replyTo = null;
+      }
+      return m;
+    });
+
+    setMessages(normalized);
   };
 
   useEffect(() => {
