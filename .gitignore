@@ -32,3 +32,6 @@ yarn-error.log*
 db_cluster-*
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Local DB dumps (sensitive)
+supabase/lan-backup-*.sql

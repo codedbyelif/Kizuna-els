@@ -12,6 +12,6 @@ app.use(express.json());
 
 setupSwagger(app);
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`${getService()!.name} service running on port ${PORT}`);
 });

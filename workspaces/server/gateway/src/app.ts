@@ -37,6 +37,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+// Bind all interfaces so LAN clients (not just localhost) can reach the gateway.
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
