@@ -133,12 +133,21 @@ function ServerStep({
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
 
-  // Prefill from ?join=host:port if present.
+  // Prefill the server address. Default to the host that served this page so a
+  // teammate opening http://<lan-ip>:8010 connects to <lan-ip> (not their own
+  // localhost). A ?join=host:port overrides, but "localhost"/"127.0.0.1" in it
+  // is rewritten to the page host for the same reason.
   useEffect(() => {
+    const pageHost = window.location.hostname;
+    const isLoopback = (h: string) =>
+      h === "localhost" || h === "127.0.0.1";
+
+    setAddress(pageHost);
+
     const join = new URLSearchParams(window.location.search).get("join");
     if (join) {
       const [a, p] = join.split(":");
-      if (a) setAddress(a);
+      if (a) setAddress(isLoopback(a) ? pageHost : a);
       if (p) setPort(p);
     }
   }, []);

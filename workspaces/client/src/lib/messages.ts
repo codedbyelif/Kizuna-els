@@ -3,11 +3,18 @@ import { createSupabaseClient } from "../../../shared/src/supabase/createClient"
 import { v4 as uuidv4 } from "uuid";
 import { apiHandler } from "./handlers/api";
 
-/** Deletes all messages in a channel (the /clear command). */
-export async function clearChannel(channel_id: number) {
+/**
+ * Deletes all messages in a channel (the /clear command). `byRoleId` +
+ * `byUsername` attribute the audit message posted to the server's log channel.
+ */
+export async function clearChannel(
+  channel_id: number,
+  byRoleId?: number,
+  byUsername?: string,
+) {
   return apiHandler(
     "/api/channel-management/clear-channel",
-    { channel_id },
+    { channel_id, by_role_id: byRoleId, by: byUsername },
     "POST",
   );
 }

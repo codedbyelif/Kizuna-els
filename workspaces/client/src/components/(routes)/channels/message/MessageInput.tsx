@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Send, Upload, X, Hash, AtSign } from "lucide-react";
+import { Send, Upload, X, Hash, AtSign, Slash } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useMentionAutocomplete } from "@/hooks/useMentionAutocomplete";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -150,7 +150,11 @@ export default function MessageInput() {
     // /clear command — wipe the channel (manage_messages only).
     if (trimmedInput === "/clear" && canManageMessages) {
       setInputValue("");
-      await clearChannel(currentChannel);
+      await clearChannel(
+        currentChannel,
+        currentUser.id,
+        currentUser.user.username,
+      );
       await fetchMessages();
       return;
     }
@@ -208,7 +212,7 @@ export default function MessageInput() {
   }
 
   return (
-    <div className="w-full absolute bottom-0 bg-background p-2 flex flex-col gap-2">
+    <div className="w-full absolute bottom-0 bg-background p-2 pb-6 flex flex-col gap-2">
       {replyingTo && (
         <div className="flex items-center justify-between gap-2 rounded-md border-l-2 border-primary bg-secondary/60 px-3 py-1.5 text-sm">
           <span className="truncate text-muted-foreground">
@@ -279,7 +283,7 @@ export default function MessageInput() {
         </div>
       )}
       <div
-        className="relative flex items-center gap-4 p-2 w-full"
+        className="relative flex items-center gap-1.5 w-full rounded-2xl border border-border bg-secondary/40 px-2 py-1.5 shadow-sm transition-colors focus-within:border-primary/60 focus-within:bg-secondary/60"
         data-tutorial={onRulesChannel ? "rule_input" : undefined}
       >
         <input
@@ -292,9 +296,10 @@ export default function MessageInput() {
         <Button
           variant="ghost"
           size="icon"
+          className="size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
           onClick={() => document.getElementById("file-upload")?.click()}
         >
-          <Upload />
+          <Upload className="size-5" />
         </Button>
 
         <GifPicker onSelect={handleSendGif} />
@@ -307,9 +312,13 @@ export default function MessageInput() {
                 <>
                   <AtSign size={12} /> {translation("Members")}
                 </>
-              ) : (
+              ) : mention.trigger === "#" ? (
                 <>
                   <Hash size={12} /> {translation("Channels")}
+                </>
+              ) : (
+                <>
+                  <Slash size={12} /> {translation("Commands")}
                 </>
               )}
             </div>
@@ -334,10 +343,17 @@ export default function MessageInput() {
                           {s.label.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
+                    ) : s.type === "command" ? (
+                      <Slash size={16} className="shrink-0 text-primary" />
                     ) : (
                       <Hash size={16} className="text-muted-foreground" />
                     )}
-                    <span className="truncate">{s.label}</span>
+                    <span className="truncate font-medium">{s.label}</span>
+                    {s.description && (
+                      <span className="ml-auto truncate text-xs text-muted-foreground">
+                        {translation(s.description)}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
@@ -387,17 +403,21 @@ export default function MessageInput() {
             }
             if (e.key === "Enter") handleSubmit();
           }}
-          className="flex items-center gap-2 w-full h-[60px]"
+          className="h-11 flex-1 border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
           placeholder={translation("Send a message")}
         />
 
         <Button
-          variant="ghost"
           size="icon"
           onClick={handleSubmit}
           disabled={uploading}
+          className="size-9 shrink-0 rounded-full"
         >
-          {uploading ? translation("Uploading...") : <Send />}
+          {uploading ? (
+            <span className="text-xs">…</span>
+          ) : (
+            <Send className="size-4" />
+          )}
         </Button>
       </div>
     </div>

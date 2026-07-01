@@ -37,8 +37,13 @@ export default function GifPicker({ onSelect }: GifPickerProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" title={translation("GIF")}>
-          <Film />
+        <Button
+          variant="ghost"
+          size="icon"
+          title={translation("GIF")}
+          className="size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+        >
+          <Film className="size-5" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

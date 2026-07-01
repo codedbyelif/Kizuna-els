@@ -4,12 +4,19 @@ import { useMemo, useState } from "react";
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export interface MentionSuggestion {
-  type: "user" | "channel";
-  /** text inserted after the trigger, e.g. "elif" or "kurallar" */
+  type: "user" | "channel" | "command";
+  /** text inserted after the trigger, e.g. "elif" or "kurallar" or "clear" */
   value: string;
   label: string;
   photo_url?: string;
+  /** short description shown for slash commands */
+  description?: string;
 }
+
+// Slash commands offered when the message starts with "/".
+const COMMANDS: { value: string; description: string }[] = [
+  { value: "clear", description: "Clear all messages in this channel" },
+];
 
 /**
  * Detects a trailing @ or # token at the caret and produces matching
@@ -22,7 +29,7 @@ export interface MentionSuggestion {
 export function useMentionAutocomplete() {
   const { currentServer } = useGlobalContext();
   const [query, setQuery] = useState<{
-    trigger: "@" | "#";
+    trigger: "@" | "#" | "/";
     text: string;
     start: number; // index of the trigger char
     end: number; // caret index
@@ -49,8 +56,16 @@ export function useMentionAutocomplete() {
 
   // Call on every change with the current value + caret to refresh detection.
   const detect = (value: string, caret: number) => {
-    // Look backwards from the caret for a trigger not interrupted by space.
     const upto = value.slice(0, caret);
+
+    // Slash command: only when "/" is the very first character of the message.
+    const slash = /^\/([a-z0-9-]*)$/i.exec(upto);
+    if (slash) {
+      setQuery({ trigger: "/", text: slash[1], start: 0, end: caret });
+      return;
+    }
+
+    // @user / #channel: a trigger not interrupted by a space, before the caret.
     // Username/channel chars: letters (incl. Turkish), digits, _ and -.
     const match = /(^|\s)([@#])([A-Za-z0-9çğıöşüÇĞİÖŞÜ_-]*)$/.exec(upto);
     if (!match) {
@@ -66,6 +81,14 @@ export function useMentionAutocomplete() {
   const suggestions: MentionSuggestion[] = useMemo(() => {
     if (!query) return [];
     const q = query.text.toLowerCase();
+    if (query.trigger === "/") {
+      return COMMANDS.filter((c) => c.value.startsWith(q)).map((c) => ({
+        type: "command" as const,
+        value: c.value,
+        label: `/${c.value}`,
+        description: c.description,
+      }));
+    }
     if (query.trigger === "@") {
       const list: MentionSuggestion[] = [];
       // Offer @everyone (notifies the whole channel) when it matches the query.
