@@ -126,7 +126,7 @@ export function NavUser() {
               <DropdownMenuItem onClick={() => setAppearanceDialog(true)}>
                 <div className="flex gap-2 items-center">
                   <Palette />
-                  <span>{translation("Appearance")}</span>
+                  <span>{translation("Profile & Appearance")}</span>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => logout()}>

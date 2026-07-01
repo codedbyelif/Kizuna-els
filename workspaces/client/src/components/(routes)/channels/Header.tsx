@@ -1,5 +1,3 @@
-import { ModeToggle } from "@/components/(routes)/marketing/Navbar/ModeToggle";
-import { LangToggle } from "@/components/ui/LangToggle";
 import NotificationBell from "@/components/(routes)/channels/NotificationBell";
 import PinnedMessages from "@/components/(routes)/channels/PinnedMessages";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -37,8 +35,6 @@ const Header = () => {
         {currentUser && currentChannel && <PinnedMessages />}
         {currentUser && <NotificationBell />}
         <SidebarTrigger />
-        <ModeToggle />
-        <LangToggle />
       </div>
     </header>
   );
