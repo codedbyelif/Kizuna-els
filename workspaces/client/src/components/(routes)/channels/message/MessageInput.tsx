@@ -8,7 +8,6 @@ import { sendMessage, clearChannel } from "@/lib/messages";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { MicOff } from "lucide-react";
 import { apiHandler } from "@/lib/handlers/api";
 import { getCurrentAccountToken } from "@/lib/utils";
@@ -33,9 +32,30 @@ export default function MessageInput() {
   const [channelBanned, setChannelBanned] = useState(false);
 
   // @user / #channel autocomplete
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const mention = useMentionAutocomplete();
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // Composer height: grow with content up to MAX_ROWS lines, then scroll.
+  const MAX_ROWS = 5;
+  const autoResize = useCallback(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    // Reset first so shrinking works, then grow to content capped at MAX_ROWS.
+    el.style.height = "auto";
+    const styles = window.getComputedStyle(el);
+    const lineHeight = parseFloat(styles.lineHeight) || 20;
+    const padding =
+      parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const maxHeight = lineHeight * MAX_ROWS + padding;
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, []);
+
+  // Re-fit whenever the value changes (typing, send-clear, suggestion insert).
+  useEffect(() => {
+    autoResize();
+  }, [inputValue, autoResize]);
 
   // Re-detect a mention token whenever value/caret changes.
   const refreshMention = (value: string) => {
@@ -283,7 +303,7 @@ export default function MessageInput() {
         </div>
       )}
       <div
-        className="relative flex items-center gap-1.5 w-full rounded-2xl border border-border bg-secondary/40 pl-2 pr-6 py-1.5 shadow-sm transition-colors focus-within:border-primary/60 focus-within:bg-secondary/60"
+        className="relative flex items-end gap-1.5 w-full rounded-2xl border border-border bg-secondary/40 pl-2 pr-6 py-1.5 shadow-sm transition-colors focus-within:border-primary/60 focus-within:bg-secondary/60"
         data-tutorial={onRulesChannel ? "rule_input" : undefined}
       >
         <input
@@ -361,9 +381,10 @@ export default function MessageInput() {
           </div>
         )}
 
-        <Input
+        <textarea
           ref={inputRef}
           value={inputValue}
+          rows={1}
           onChange={e => {
             setInputValue(e.target.value);
             refreshMention(e.target.value);
@@ -371,7 +392,7 @@ export default function MessageInput() {
           onKeyUp={e => {
             // Keep detection in sync when moving the caret with arrows/clicks.
             if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-              refreshMention((e.target as HTMLInputElement).value);
+              refreshMention((e.target as HTMLTextAreaElement).value);
             }
           }}
           onKeyDown={e => {
@@ -401,9 +422,13 @@ export default function MessageInput() {
                 return;
               }
             }
-            if (e.key === "Enter") handleSubmit();
+            // Enter sends; Shift+Enter inserts a newline (default textarea behavior).
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleSubmit();
+            }
           }}
-          className="h-11 flex-1 border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="min-h-[2.75rem] flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-base leading-5 shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
           placeholder={translation("Send a message")}
         />
 
