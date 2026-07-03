@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, MicOff } from "lucide-react";
+import { Mic, MicOff, ScreenShare } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useVoice } from "@/context/voice/VoiceProvider";
 
@@ -53,6 +53,9 @@ export function VoiceParticipants({ channelId }: { channelId: number }) {
           >
             {p.username}
           </span>
+          {p.sharing && (
+            <ScreenShare className="h-4 w-4 shrink-0 text-green-500" />
+          )}
           {p.muted ? (
             <MicOff className="h-4 w-4 shrink-0 text-red-500" />
           ) : (

@@ -6,11 +6,12 @@ import Messages from "@/components/(routes)/channels/message/Messages";
 import Onboarding from "@/components/(routes)/channels/Onboarding";
 import OnboardingTutorial from "@/components/(routes)/channels/tutorial/OnboardingTutorial";
 import { IssuesView } from "@/components/(routes)/channels/issues/IssuesView";
+import { ScreenShareStage } from "@/components/(routes)/channels/voice/ScreenShareStage";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { getCurrentAccountToken } from "@/lib/utils";
 
 export default function Page() {
-  const { currentServer, currentUser, loading, showIssues } =
+  const { currentServer, currentUser, loading, showIssues, showScreenShare } =
     useGlobalContext();
 
   // Until the user has: a connected server + a login + a username, run the
@@ -28,6 +29,15 @@ export default function Page() {
     return (
       <div className="absolute h-full w-full">
         <IssuesView />
+      </div>
+    );
+  }
+
+  // While connected to voice, the screen-share stage swaps in over chat.
+  if (showScreenShare) {
+    return (
+      <div className="absolute h-full w-full">
+        <ScreenShareStage />
       </div>
     );
   }

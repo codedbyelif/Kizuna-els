@@ -35,6 +35,8 @@ export const GlobalContextProvider = ({
   const [replyingTo, setReplyingTo] = useState<any>(null);
   // Whether the main area shows the issue tracker instead of a chat channel.
   const [showIssues, setShowIssuesRaw] = useState<boolean>(false);
+  // Whether the main area shows the voice screen-share stage instead of chat.
+  const [showScreenShare, setShowScreenShare] = useState<boolean>(false);
   const supabase = createSupabaseClient();
 
   useEffect(() => {
@@ -235,8 +237,9 @@ export const GlobalContextProvider = ({
   ) {
     if (!currentServer) return;
 
-    // Selecting a chat channel leaves the issue tracker view.
+    // Selecting a chat channel leaves the issue tracker / screen-share view.
     setShowIssuesRaw(false);
+    setShowScreenShare(false);
     changeChannel(channel_id, ipAddress, port, setCurrentChannel);
   }
 
@@ -261,6 +264,8 @@ export const GlobalContextProvider = ({
         setReplyingTo,
         showIssues,
         setShowIssues: setShowIssuesRaw,
+        showScreenShare,
+        setShowScreenShare,
       }}
     >
       {children}

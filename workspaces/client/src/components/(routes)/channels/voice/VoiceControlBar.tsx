@@ -1,19 +1,46 @@
 "use client";
 
-import { Mic, MicOff, PhoneOff, Volume2, Signal } from "lucide-react";
+import { useEffect } from "react";
+import {
+  Mic,
+  MicOff,
+  PhoneOff,
+  Volume2,
+  Signal,
+  ScreenShare,
+  ScreenShareOff,
+} from "lucide-react";
 import { useVoice } from "@/context/voice/VoiceProvider";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
 /**
  * Persistent "connected to voice" bar, pinned in the sidebar footer above the
- * user nav. Shows the connected channel, mute toggle and leave button. Renders
- * nothing when not connected.
+ * user nav. Shows the connected channel, mute toggle, screen-share toggle and
+ * leave button. Renders nothing when not connected.
  */
 export function VoiceControlBar() {
   const translation = useTranslation();
-  const { connectedChannelId, muted, toggleMute, leave } = useVoice();
-  const { currentServer } = useGlobalContext();
+  const {
+    connectedChannelId,
+    muted,
+    toggleMute,
+    leave,
+    isScreenSharing,
+    startScreenShare,
+    stopScreenShare,
+    screenStreams,
+  } = useVoice();
+  const { currentServer, showScreenShare, setShowScreenShare } =
+    useGlobalContext();
+
+  // Auto-open the stage in the main area whenever there's a screen to show
+  // (ours or a peer's). Setting GlobalContext state from a consumer keeps the
+  // Voice and Global providers decoupled.
+  const hasScreens = isScreenSharing || Object.keys(screenStreams).length > 0;
+  useEffect(() => {
+    if (hasScreens) setShowScreenShare(true);
+  }, [hasScreens, setShowScreenShare]);
 
   if (connectedChannelId === null) return null;
 
@@ -44,6 +71,34 @@ export function VoiceControlBar() {
         >
           {muted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
         </button>
+        <button
+          type="button"
+          onClick={isScreenSharing ? stopScreenShare : startScreenShare}
+          title={
+            isScreenSharing
+              ? translation("Stop sharing")
+              : translation("Share screen")
+          }
+          className={`rounded-md p-2 transition-colors hover:bg-secondary ${
+            isScreenSharing ? "text-green-500" : "text-foreground"
+          }`}
+        >
+          {isScreenSharing ? (
+            <ScreenShareOff className="h-5 w-5" />
+          ) : (
+            <ScreenShare className="h-5 w-5" />
+          )}
+        </button>
+        {hasScreens && !showScreenShare && (
+          <button
+            type="button"
+            onClick={() => setShowScreenShare(true)}
+            title={translation("View screen share")}
+            className="rounded-md p-2 text-green-500 transition-colors hover:bg-secondary"
+          >
+            <ScreenShare className="h-5 w-5" />
+          </button>
+        )}
         <button
           type="button"
           onClick={leave}

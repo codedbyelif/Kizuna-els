@@ -102,6 +102,8 @@ export interface GlobalContextType {
   setReplyingTo: any;
   showIssues: boolean;
   setShowIssues: (v: boolean) => void;
+  showScreenShare: boolean;
+  setShowScreenShare: (v: boolean) => void;
 }
 
 export const initialGlobalContext: GlobalContextType = {
@@ -123,4 +125,6 @@ export const initialGlobalContext: GlobalContextType = {
   setReplyingTo: () => {},
   showIssues: false,
   setShowIssues: () => {},
+  showScreenShare: false,
+  setShowScreenShare: () => {},
 };
