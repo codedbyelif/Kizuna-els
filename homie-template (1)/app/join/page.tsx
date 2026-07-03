@@ -4,11 +4,11 @@ import { useState } from "react"
 import { Server, ArrowLeft, ArrowRight, Plug, Globe } from "lucide-react"
 import Aurora from "@/components/Aurora"
 
-const APP_URL = "http://localhost:8010/channels"
+const APP_URL = "http://localhost:8110/channels"
 
 export default function JoinPage() {
   const [address, setAddress] = useState("localhost")
-  const [port, setPort] = useState("8001")
+  const [port, setPort] = useState("8101")
 
   const handleConnect = (e: React.FormEvent) => {
     e.preventDefault()
@@ -80,7 +80,7 @@ export default function JoinPage() {
               <input
                 value={port}
                 onChange={(e) => setPort(e.target.value)}
-                placeholder="8001"
+                placeholder="8101"
                 className="w-full rounded-lg border border-border bg-black px-9 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50"
               />
             </div>

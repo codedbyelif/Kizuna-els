@@ -25,7 +25,7 @@ export const serverDetails = async (req: Request, res: Response) => {
     technical_details: {
       ...server_details.technical_details[0],
       ipAddress: getService()!.domain,
-      port: process.env.GATEWAY_PORT || 8001,
+      port: process.env.GATEWAY_PORT || 8101,
     },
   };
 

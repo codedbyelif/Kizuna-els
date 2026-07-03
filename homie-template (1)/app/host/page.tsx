@@ -107,7 +107,7 @@ export default function HostPage() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </a>
             <a
-              href="http://localhost:8010/channels"
+              href="http://localhost:8110/channels"
               className="rounded-full border border-border px-6 py-2.5 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/30 hover:text-foreground"
             >
               Join a server instead

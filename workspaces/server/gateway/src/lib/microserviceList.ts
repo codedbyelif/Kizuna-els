@@ -17,37 +17,37 @@ export const services = [
   {
     domain: DOMAIN,
     name: "user-management",
-    port: 8002,
+    port: 8102,
     isTokenRequired: false,
   },
   {
     domain: DOMAIN,
     name: "server-management",
-    port: 8003,
+    port: 8103,
     isTokenRequired: false,
   },
   {
     domain: DOMAIN,
     name: "channel-management",
-    port: 8004,
+    port: 8104,
     isTokenRequired: false,
   },
   {
     domain: DOMAIN,
     name: "role-management",
-    port: 8005,
+    port: 8105,
     isTokenRequired: false,
   },
   {
     domain: DOMAIN,
     name: "log-management",
-    port: 8006,
+    port: 8106,
     isTokenRequired: false,
   },
   {
     domain: DOMAIN,
     name: "project-management",
-    port: 8007,
+    port: 8107,
     isTokenRequired: false,
   },
 ];

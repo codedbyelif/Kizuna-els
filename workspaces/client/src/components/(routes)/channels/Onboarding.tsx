@@ -129,7 +129,7 @@ function ServerStep({
 }) {
   const translation = useTranslation();
   const [address, setAddress] = useState("localhost");
-  const [port, setPort] = useState("8001");
+  const [port, setPort] = useState("8101");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
 
@@ -215,7 +215,7 @@ function ServerStep({
             <input
               value={port}
               onChange={(e) => setPort(e.target.value)}
-              placeholder="8001"
+              placeholder="8101"
               className="w-full rounded-lg border border-border bg-background px-9 py-2.5 text-sm outline-none focus:border-primary/50"
             />
           </div>
